@@ -1,0 +1,1572 @@
+﻿@{
+    ViewBag.Title = "Index";
+}
+@model IEnumerable<StarEvents.Models.Venue>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Venues - StarEvents</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --accent-color: #00b09b;
+            --light-bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #e1e5eb;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .venues-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        .venues-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(106, 17, 203, 0.2);
+        }
+
+            .venues-header:before {
+                content: "";
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+                background-size: 40px 40px;
+                opacity: 0.3;
+            }
+
+            .venues-header h1 {
+                font-size: 36px;
+                font-weight: 700;
+                margin-bottom: 15px;
+                position: relative;
+                display: flex;
+                align-items: center;
+                gap: 20px;
+            }
+
+                .venues-header h1 i {
+                    font-size: 40px;
+                    background: rgba(255, 255, 255, 0.2);
+                    width: 70px;
+                    height: 70px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-text p {
+            opacity: 0.9;
+            font-size: 18px;
+            font-weight: 300;
+            max-width: 600px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-decoration: none;
+            border: none;
+            min-width: 180px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-color) 0%, #009688 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 176, 155, 0.2);
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(0, 176, 155, 0.3);
+            }
+
+            .btn-primary:active {
+                transform: translateY(-1px);
+            }
+
+        .btn-secondary {
+            background: white;
+            display:flex;
+            justify-content:center;
+            color: var(--text-primary);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+            .btn-secondary:hover {
+                background: rgba(255, 255, 255, 0.9);
+                transform: translateX(-3px);
+            }
+
+        .btn i {
+            font-size: 18px;
+        }
+
+        /* Stats Overview */
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+            border-top: 4px solid var(--primary-color);
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+            .stat-icon.total {
+                background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            }
+
+            .stat-icon.capacity {
+                background: linear-gradient(135deg, var(--accent-color), #009688);
+            }
+
+            .stat-icon.location {
+                background: linear-gradient(135deg, var(--warning-color), #ff9800);
+            }
+
+        .stat-info h3 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Search and Filters */
+        .filter-section {
+            background: white;
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+            .search-box i {
+                position: absolute;
+                left: 15px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--text-secondary);
+            }
+
+            .search-box input {
+                width: 100%;
+                padding: 15px 15px 15px 45px;
+                border: 2px solid var(--border-color);
+                border-radius: var(--radius);
+                font-size: 16px;
+                transition: all 0.3s;
+                background: white;
+            }
+
+                .search-box input:focus {
+                    outline: none;
+                    border-color: var(--primary-color);
+                    box-shadow: 0 0 0 4px rgba(106, 17, 203, 0.15);
+                }
+
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 12px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            background: white;
+            font-size: 14px;
+            color: var(--text-primary);
+            cursor: pointer;
+            min-width: 150px;
+            transition: all 0.3s;
+        }
+
+            .filter-select:focus {
+                outline: none;
+                border-color: var(--primary-color);
+            }
+
+        /* Venues Table */
+        .venues-table-container {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 80px 2fr 2fr 1.5fr minmax(200px, auto);
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color);
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 80px 2fr 2fr 1.5fr minmax(200px, auto);
+            padding: 20px;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s;
+            animation: slideIn 0.5s ease-out forwards;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        @@keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .table-row:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .table-row.empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+            animation: none;
+        }
+
+            .table-row.empty i {
+                font-size: 48px;
+                margin-bottom: 20px;
+                color: var(--border-color);
+            }
+
+        .venue-id {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: var(--primary-color);
+            background: rgba(106, 17, 203, 0.1);
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: inline-block;
+            text-align: center;
+            width: 50px;
+        }
+
+        .venue-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .venue-details {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .venue-location {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+            .venue-location i {
+                color: var(--warning-color);
+                font-size: 16px;
+            }
+
+        .venue-capacity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .capacity-badge {
+            background: linear-gradient(135deg, var(--accent-color), #009688);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            min-width: 140px;
+            justify-content: center;
+        }
+
+            .capacity-badge i {
+                font-size: 12px;
+            }
+
+        .action-buttons-cell {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            flex-wrap: wrap; /* KEY FIX */
+            align-items: center;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-edit {
+            background: rgba(106, 17, 203, 0.1);
+            color: var(--primary-color);
+        }
+
+            .btn-edit:hover {
+                background: rgba(106, 17, 203, 0.2);
+                transform: translateY(-2px);
+            }
+
+        .btn-delete {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--danger-color);
+        }
+
+            .btn-delete:hover {
+                background: rgba(220, 53, 69, 0.2);
+                transform: translateY(-2px);
+            }
+
+        .btn-view {
+            background: rgba(0, 176, 155, 0.1);
+            color: var(--accent-color);
+        }
+
+            .btn-view:hover {
+                background: rgba(0, 176, 155, 0.2);
+                transform: translateY(-2px);
+            }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+
+        .page-btn {
+            padding: 12px 20px;
+            border: 2px solid var(--border-color);
+            background: white;
+            color: var(--text-primary);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            min-width: 45px;
+            text-align: center;
+        }
+
+            .page-btn:hover:not(.active):not(.disabled) {
+                border-color: var(--primary-color);
+                color: var(--primary-color);
+            }
+
+            .page-btn.active {
+                background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+                color: white;
+                border-color: var(--primary-color);
+            }
+
+            .page-btn.disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+            .empty-state i {
+                font-size: 80px;
+                color: var(--border-color);
+                margin-bottom: 30px;
+            }
+
+            .empty-state h3 {
+                font-size: 24px;
+                color: var(--text-secondary);
+                margin-bottom: 15px;
+            }
+
+            .empty-state p {
+                color: var(--text-secondary);
+                max-width: 500px;
+                margin: 0 auto 30px;
+                line-height: 1.6;
+            }
+
+            .empty-state .btn {
+                padding: 15px 30px;
+                background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+                color: white;
+                border-radius: var(--radius);
+                text-decoration: none;
+                font-weight: 600;
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                transition: all 0.3s;
+            }
+
+                .empty-state .btn:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 10px 20px rgba(106, 17, 203, 0.2);
+                }
+
+        /* Responsive Design */
+        @@media (max-width: 1200px) {
+            .venues-container {
+                max-width: 100%;
+                padding: 10px;
+            }
+        }
+
+        @@media (max-width: 992px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .action-buttons {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .table-header,
+            .table-row {
+                grid-template-columns: 80px 2fr 2fr 1fr;
+            }
+
+            .action-buttons-cell {
+                grid-column: 1 / -1;
+                justify-content: flex-start;
+                margin-top: 15px;
+                padding-top: 15px;
+                border-top: 1px solid var(--border-color);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .venues-header {
+                padding: 30px 20px;
+            }
+
+                .venues-header h1 {
+                    font-size: 28px;
+                    flex-direction: column;
+                    text-align: center;
+                    gap: 15px;
+                }
+
+            .header-content {
+                text-align: center;
+            }
+
+            .header-text p {
+                margin: 0 auto;
+            }
+
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            .table-header,
+            .table-row {
+                grid-template-columns: 1fr;
+                padding: 15px;
+                gap: 15px;
+            }
+
+                .table-header > div,
+                .table-row > div {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                }
+
+            .venue-id,
+            .venue-name,
+            .venue-location,
+            .venue-capacity {
+                justify-content: space-between;
+                width: 100%;
+            }
+
+            .action-buttons-cell {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .pagination {
+                flex-wrap: wrap;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .filter-controls {
+                flex-direction: column;
+            }
+
+            .filter-select {
+                min-width: 100%;
+            }
+
+            .action-btn {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+        }
+
+        /* Animation delays for table rows */
+        .table-row:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .table-row:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .table-row:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .table-row:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .table-row:nth-child(5) {
+            animation-delay: 0.5s;
+        }
+
+        .table-row:nth-child(6) {
+            animation-delay: 0.6s;
+        }
+
+        .table-row:nth-child(7) {
+            animation-delay: 0.7s;
+        }
+
+        .table-row:nth-child(8) {
+            animation-delay: 0.8s;
+        }
+
+        .table-row:nth-child(9) {
+            animation-delay: 0.9s;
+        }
+
+        .table-row:nth-child(10) {
+            animation-delay: 1.0s;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+        }
+
+        @@keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* Sort Indicators */
+        .sortable {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            padding-right: 25px;
+        }
+
+            .sortable:hover {
+                color: var(--primary-color);
+            }
+
+            .sortable:after {
+                content: "↕";
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 12px;
+                opacity: 0.5;
+            }
+
+            .sortable.asc:after {
+                content: "↑";
+                opacity: 1;
+                color: var(--primary-color);
+            }
+
+            .sortable.desc:after {
+                content: "↓";
+                opacity: 1;
+                color: var(--primary-color);
+            }
+    </style>
+</head>
+<body>
+    @Html.AntiForgeryToken()
+
+    <div class="venues-container">
+        <!-- Header -->
+        <div class="venues-header">
+            <h1>
+                <i class="fas fa-map-marker-alt"></i>
+                All Venues
+            </h1>
+            <div class="header-content">
+                <div class="header-text">
+                    <p>Manage and view all venues available for hosting events</p>
+                </div>
+                <div class="action-buttons">
+                    <a href="@Url.Action("Create", "Venue")" class="btn btn-primary">
+                        <i class="fas fa-plus-circle"></i> Add New Venue
+                    </a>
+                    <a href="@Url.Action("Dashboard", "Admin")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-icon total">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalVenues">@Model.Count()</h3>
+                    <p>Total Venues</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon capacity">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalCapacity">@Model.Sum(v => v.Capacity).ToString("N0")</h3>
+                    <p>Total Capacity</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon location">
+                    <i class="fas fa-city"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="uniqueLocations">@Model.Select(v => v.Location).Distinct().Count()</h3>
+                    <p>Unique Locations</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="filter-section">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search venues by name, location, or ID...">
+            </div>
+
+            <div class="filter-controls">
+                <select class="filter-select" id="capacityFilter">
+                    <option value="">All Capacities</option>
+                    <option value="small">Small (&lt; 100)</option>
+                    <option value="medium">Medium (100-500)</option>
+                    <option value="large">Large (500-2000)</option>
+                    <option value="xl">Extra Large (&gt; 2000)</option>
+                </select>
+
+                <select class="filter-select" id="sortFilter">
+                    <option value="name-asc">Sort by Name (A-Z)</option>
+                    <option value="name-desc">Sort by Name (Z-A)</option>
+                    <option value="capacity-asc">Sort by Capacity (Low-High)</option>
+                    <option value="capacity-desc">Sort by Capacity (High-Low)</option>
+                    <option value="id-asc">Sort by ID (Oldest)</option>
+                    <option value="id-desc">Sort by ID (Newest)</option>
+                </select>
+            </div>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <!-- Venues Table -->
+            <div class="venues-table-container">
+                <!-- Table Header -->
+                <div class="table-header">
+                    <div class="sortable" data-sort="id">ID</div>
+                    <div class="sortable" data-sort="name">Venue Name</div>
+                    <div class="sortable" data-sort="location">Location</div>
+                    <div class="sortable" data-sort="capacity">Capacity</div>
+                    <div>Actions</div>
+                </div>
+
+                <!-- Table Rows -->
+                @foreach (var venue in Model)
+                {
+                    <div class="table-row" data-venue-id="@venue.VenueId" data-venue-name="@venue.VenueName.ToLower()"
+                         data-location="@venue.Location.ToLower()" data-capacity="@venue.Capacity">
+                        <div>
+                            <span class="venue-id">#@venue.VenueId.ToString("D3")</span>
+                        </div>
+                        <div>
+                            <div class="venue-name">@venue.VenueName</div>
+                            <div class="venue-details">ID: @venue.VenueId</div>
+                        </div>
+                        <div class="venue-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>@venue.Location</span>
+                        </div>
+                        <div class="venue-capacity">
+                            <span class="capacity-badge">
+                                <i class="fas fa-users"></i>
+                                @venue.Capacity.ToString("N0") seats
+                            </span>
+                        </div>
+                        <div class="action-buttons-cell">
+                            <a href="@Url.Action("Edit", "Venue", new { id = venue.VenueId })" class="action-btn btn-edit" title="Edit Venue">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="javascript:void(0);" class="action-btn btn-delete" title="Delete Venue" onclick="confirmDeleteModal(@venue.VenueId, '@venue.VenueName')">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+
+                            <button class="action-btn btn-view" title="View Details" onclick="showVenueDetails(@venue.VenueId)">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button class="page-btn disabled">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="page-btn active">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">3</button>
+                <button class="page-btn">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        }
+        else
+        {
+            <!-- Empty State -->
+            <div class="empty-state">
+                <i class="fas fa-map-marker-alt"></i>
+                <h3>No Venues Found</h3>
+                <p>You haven't added any venues yet. Start by creating your first venue to host amazing events.</p>
+                <a href="@Url.Action("Create", "Venue")" class="btn">
+                    <i class="fas fa-plus-circle"></i> Add Your First Venue
+                </a>
+            </div>
+        }
+    </div>
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modalOverlay" style="display:none;"></div>
+
+
+    <!-- Venue Details Modal Template -->
+    <div id="venueModalTemplate" style="display: none;">
+        <div class="venue-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-landmark"></i> <span id="modalVenueName"></span></h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="venue-info-grid">
+                    <div class="info-item">
+                        <i class="fas fa-hashtag"></i>
+                        <div>
+                            <label>Venue ID</label>
+                            <span id="modalVenueId"></span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <label>Location</label>
+                            <span id="modalLocation"></span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-users"></i>
+                        <div>
+                            <label>Capacity</label>
+                            <span id="modalCapacity"></span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <div>
+                            <label>Events Hosted</label>
+                            <span id="modalEvents">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="capacity-visualization">
+                    <h4><i class="fas fa-chart-bar"></i> Capacity Analysis</h4>
+                    <div class="capacity-chart">
+                        <div class="chart-bar">
+                            <div class="chart-fill" id="modalChartFill"></div>
+                        </div>
+                        <div class="chart-labels">
+                            <span>Small (&lt;100)</span>
+                            <span>Medium (100-500)</span>
+                            <span>Large (500-2000)</span>
+                            <span>XL (&gt;2000)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">
+                    <i class="fas fa-times"></i> Close
+                </button>
+                <a href="#" class="btn btn-primary" id="modalEditBtn">
+                    <i class="fas fa-edit"></i> Edit Venue
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Styles -->
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .venue-modal {
+            background: white;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: scaleIn 0.3s ease-out;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        @@keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 30px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+
+            .modal-header h3 {
+                font-size: 22px;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+            }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+            .close-btn:hover {
+                background: rgba(255, 255, 255, 0.2);
+                transform: rotate(90deg);
+            }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .venue-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @@media (max-width: 600px) {
+            .venue-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: var(--radius);
+        }
+
+            .info-item i {
+                font-size: 24px;
+                color: var(--primary-color);
+                width: 40px;
+                height: 40px;
+                background: white;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
+            .info-item label {
+                display: block;
+                font-size: 12px;
+                color: var(--text-secondary);
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                margin-bottom: 5px;
+            }
+
+            .info-item span {
+                font-size: 18px;
+                font-weight: 600;
+                color: var(--text-primary);
+            }
+
+        .capacity-visualization {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: var(--radius);
+            padding: 25px;
+        }
+
+            .capacity-visualization h4 {
+                color: var(--text-primary);
+                margin-bottom: 20px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+        .capacity-chart {
+            margin-top: 20px;
+        }
+
+        .chart-bar {
+            height: 10px;
+            background: var(--border-color);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .chart-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), #009688);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 1s ease-out;
+        }
+
+        .chart-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .modal-actions {
+            padding: 25px 30px;
+            border-top: 2px solid var(--border-color);
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        @@media (max-width: 600px) {
+            .modal-actions {
+                flex-direction: column;
+            }
+
+                .modal-actions .btn {
+                    width: 100%;
+                    justify-content: center;
+                }
+        }
+    </style>
+
+    <script>
+        // View Modal
+        function showVenueDetails(venueId) {
+            const row = document.querySelector(`.table-row[data-venue-id='${venueId}']`);
+            const venueName = row.dataset.venueName;
+            const location = row.dataset.location;
+            const capacity = row.dataset.capacity;
+
+            const overlay = document.getElementById('modalOverlay');
+            overlay.innerHTML = `
+            <div class="venue-modal">
+                <div class="modal-header">
+                    <h3><i class="fas fa-landmark"></i> ${venueName}</h3>
+                    <button class="close-btn" onclick="closeModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>ID:</strong> ${venueId}</p>
+                    <p><strong>Location:</strong> ${location}</p>
+                    <p><strong>Capacity:</strong> ${capacity}</p>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="closeModal()">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                    <a href="/Venue/Edit/${venueId}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit Venue
+                    </a>
+                </div>
+            </div>
+        `;
+            overlay.style.display = 'flex';
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            overlay.style.display = 'none';
+        }
+
+        // Delete Modal
+        function confirmDeleteModal(venueId, venueName) {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            const overlay = document.getElementById('modalOverlay');
+            overlay.innerHTML = `
+    <div class="venue-modal">
+        <div class="modal-header">
+            <h3><i class="fas fa-trash"></i> Delete Venue</h3>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to delete <strong>${venueName}</strong> (ID: ${venueId})? This action cannot be undone.</p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal()">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+            <button class="btn btn-danger" onclick="deleteVenue(${venueId}, '${venueName}', '${token}')">
+                <i class="fas fa-trash"></i> Delete
+            </button>
+        </div>
+    </div>
+    `;
+            overlay.style.display = 'flex';
+        }
+
+        function deleteVenue(venueId) {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            fetch(`/Venue/Delete/${venueId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': token
+                },
+                body: `__RequestVerificationToken=${encodeURIComponent(token)}`
+            })
+                .then(res => {
+                    if (res.ok) {
+                        alert('Venue deleted successfully.');
+                        location.reload();
+                    } else {
+                        alert('Delete failed. Please try again.');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Delete failed. Please try again.');
+                });
+        }
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            const capacityFilter = document.getElementById('capacityFilter');
+            const sortFilter = document.getElementById('sortFilter');
+            const tableRows = document.querySelectorAll('.table-row:not(.empty)');
+            const sortableHeaders = document.querySelectorAll('.sortable');
+
+            function filterAndSortVenues() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const capacity = capacityFilter.value;
+                const sortOption = sortFilter.value;
+
+                let visibleRows = [];
+
+                tableRows.forEach(row => {
+                    const venueId = row.querySelector('.venue-id').textContent.toLowerCase();
+                    const venueName = row.dataset.venueName;
+                    const location = row.dataset.location;
+                    const venueCapacity = parseInt(row.dataset.capacity);
+                    const capacityText = row.querySelector('.capacity-badge').textContent.toLowerCase();
+
+                    // Apply search filter
+                    const matchesSearch = !searchTerm ||
+                        venueId.includes(searchTerm) ||
+                        venueName.includes(searchTerm) ||
+                        location.includes(searchTerm) ||
+                        capacityText.includes(searchTerm);
+
+                    // Apply capacity filter
+                    let matchesCapacity = true;
+                    if (capacity) {
+                        switch (capacity) {
+                            case 'small':
+                                matchesCapacity = venueCapacity < 100;
+                                break;
+                            case 'medium':
+                                matchesCapacity = venueCapacity >= 100 && venueCapacity <= 500;
+                                break;
+                            case 'large':
+                                matchesCapacity = venueCapacity > 500 && venueCapacity <= 2000;
+                                break;
+                            case 'xl':
+                                matchesCapacity = venueCapacity > 2000;
+                                break;
+                        }
+                    }
+
+                    // Show/hide row based on filters
+                    if (matchesSearch && matchesCapacity) {
+                        row.style.display = 'grid';
+                        visibleRows.push(row);
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                // Sort visible rows
+                sortRows(visibleRows, sortOption);
+
+                // Reorder rows in DOM
+                const container = document.querySelector('.venues-table-container');
+                visibleRows.forEach(row => {
+                    container.appendChild(row);
+                });
+
+                // Update stats
+                updateFilteredStats(visibleRows);
+            }
+
+            function sortRows(rows, sortOption) {
+                rows.sort((a, b) => {
+                    const idA = parseInt(a.dataset.venueId);
+                    const idB = parseInt(b.dataset.venueId);
+                    const nameA = a.dataset.venueName;
+                    const nameB = b.dataset.venueName;
+                    const capacityA = parseInt(a.dataset.capacity);
+                    const capacityB = parseInt(b.dataset.capacity);
+
+                    switch (sortOption) {
+                        case 'id-asc':
+                            return idA - idB;
+                        case 'id-desc':
+                            return idB - idA;
+                        case 'name-asc':
+                            return nameA.localeCompare(nameB);
+                        case 'name-desc':
+                            return nameB.localeCompare(nameA);
+                        case 'capacity-asc':
+                            return capacityA - capacityB;
+                        case 'capacity-desc':
+                            return capacityB - capacityA;
+                        default:
+                            return 0;
+                    }
+                });
+            }
+
+            function updateFilteredStats(visibleRows) {
+                const totalVenues = visibleRows.length;
+                const totalCapacity = visibleRows.reduce((sum, row) => sum + parseInt(row.dataset.capacity), 0);
+                const uniqueLocations = new Set(Array.from(visibleRows).map(row => row.dataset.location)).size;
+
+                document.getElementById('totalVenues').textContent = totalVenues;
+                document.getElementById('totalCapacity').textContent = totalCapacity.toLocaleString();
+                document.getElementById('uniqueLocations').textContent = uniqueLocations;
+            }
+
+            // Event listeners for filters
+            searchInput.addEventListener('input', filterAndSortVenues);
+            capacityFilter.addEventListener('change', filterAndSortVenues);
+            sortFilter.addEventListener('change', filterAndSortVenues);
+
+            // Sortable header functionality
+            let currentSort = { column: 'id', direction: 'asc' };
+
+            sortableHeaders.forEach(header => {
+                header.addEventListener('click', function () {
+                    const column = this.dataset.sort;
+
+                    // Update sort classes
+                    sortableHeaders.forEach(h => {
+                        h.classList.remove('asc', 'desc');
+                    });
+
+                    if (currentSort.column === column) {
+                        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        currentSort.column = column;
+                        currentSort.direction = 'asc';
+                    }
+
+                    this.classList.add(currentSort.direction);
+
+                    // Update sort filter
+                    const sortValue = `${column}-${currentSort.direction}`;
+                    sortFilter.value = sortValue;
+                    filterAndSortVenues();
+                });
+            });
+
+            // Delete confirmation
+            window.confirmDelete = function (venueId) {
+                return confirm(`Are you sure you want to delete venue #${venueId}? This action cannot be undone.`);
+            };
+
+            // Initialize filters
+            filterAndSortVenues();
+
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function (e) {
+                if (e.key === '/' && !e.target.matches('input, textarea')) {
+                    e.preventDefault();
+                    searchInput.focus();
+                } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+                    searchInput.value = '';
+                    filterAndSortVenues();
+                } else if (e.key === 'n' || e.key === 'N') {
+                    if (e.ctrlKey) {
+                        e.preventDefault();
+                        window.location.href = '@Url.Action("Create", "Venue")';
+                    }
+                }
+            });
+
+            // Add focus indicator for accessibility
+            searchInput.addEventListener('focus', function () {
+                this.parentElement.style.boxShadow = '0 0 0 4px rgba(106, 17, 203, 0.1)';
+            });
+
+            searchInput.addEventListener('blur', function () {
+                this.parentElement.style.boxShadow = 'none';
+            });
+
+            // Add row hover effects
+            tableRows.forEach(row => {
+                row.addEventListener('mouseenter', function () {
+                    this.style.transform = 'translateY(-4px)';
+                });
+
+                row.addEventListener('mouseleave', function () {
+                    this.style.transform = 'translateY(-2px)';
+                });
+            });
+        });
+
+        // Venue details modal
+        function showVenueDetails(venueId) {
+            // Find the venue row
+            const row = document.querySelector(`.table-row[data-venue-id="${venueId}"]`);
+            if (!row) return;
+
+            // Get venue data
+            const venueName = row.dataset.venueName;
+            const location = row.querySelector('.venue-location span').textContent;
+            const capacity = parseInt(row.dataset.capacity);
+            const venueIdText = row.querySelector('.venue-id').textContent;
+
+            // Create modal overlay
+            let overlay = document.querySelector('.modal-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'modal-overlay';
+                document.body.appendChild(overlay);
+            }
+
+            // Get modal template
+            const template = document.getElementById('venueModalTemplate');
+            const modalContent = template.innerHTML;
+
+            // Update modal content
+            overlay.innerHTML = modalContent;
+            overlay.style.display = 'flex';
+
+            // Update modal data
+            document.getElementById('modalVenueName').textContent = venueName.charAt(0).toUpperCase() + venueName.slice(1);
+            document.getElementById('modalVenueId').textContent = venueIdText;
+            document.getElementById('modalLocation').textContent = location;
+            document.getElementById('modalCapacity').textContent = capacity.toLocaleString() + ' seats';
+
+            // Update chart
+            const maxCapacity = 10000;
+            const percentage = Math.min((capacity / maxCapacity) * 100, 100);
+            setTimeout(() => {
+                document.getElementById('modalChartFill').style.width = percentage + '%';
+            }, 100);
+
+            // Update edit button
+            document.getElementById('modalEditBtn').href = `@Url.Action("Edit", "Venue")/${venueId}`;
+
+            // Add event listener for close button
+            overlay.addEventListener('click', function (e) {
+                if (e.target === overlay || e.target.classList.contains('close-btn')) {
+                    closeModal();
+                }
+            });
+
+            // Add escape key listener
+            const closeOnEscape = function (e) {
+                if (e.key === 'Escape') {
+                    closeModal();
+                    document.removeEventListener('keydown', closeOnEscape);
+                }
+            };
+            document.addEventListener('keydown', closeOnEscape);
+        }
+
+        function closeModal() {
+            const overlay = document.querySelector('.modal-overlay');
+            if (overlay) {
+                overlay.style.animation = 'fadeOut 0.3s ease-out forwards';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    overlay.style.animation = '';
+                }, 300);
+            }
+        }
+
+        // Add fadeOut animation for modal
+        const modalAnimation = document.createElement('style');
+        modalAnimation.textContent = `
+            @@keyframes fadeOut {
+                from { opacity: 1; }
+                to { opacity: 0; }
+            }
+        `;
+        document.head.appendChild(modalAnimation);
+    </script>
+</body>
+</html>

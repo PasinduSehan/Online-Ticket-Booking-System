@@ -1,0 +1,260 @@
+﻿@{
+    ViewBag.Title = "BookingTickets";
+}
+@model List<StarEvents.Models.Ticket>
+@{
+    var qrCodes = ViewBag.QRCodes as Dictionary<int, string>;
+}
+
+<div class="tickets-container">
+    <h2 class="page-title">Your Tickets</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="no-tickets">
+            <i class="fas fa-ticket-alt"></i>
+            <p>No tickets found</p>
+        </div>
+    }
+    else
+    {
+        <div class="tickets-grid">
+            @foreach (var ticket in Model)
+            {
+                <div class="ticket-card">
+                    <div class="ticket-header">
+                        <span class="ticket-badge">@ticket.TicketCode</span>
+                        <span class="ticket-status">Valid</span>
+                    </div>
+
+                    <div class="ticket-content">
+                        <h3 class="event-title">@ticket.Booking.Event.EventTitle</h3>
+
+                        <div class="qr-section">
+                            <div class="qr-container">
+                                <img src="@qrCodes[ticket.TicketId]"
+                                     alt="QR Code for @ticket.TicketCode"
+                                     class="qr-code" />
+                            </div>
+                            <p class="qr-note">Scan QR code at entrance</p>
+                        </div>
+
+                        <div class="ticket-info">
+                            <div class="info-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>Date: @ticket.Booking.Event.EventDate.ToString("MMM dd, yyyy")</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-clock"></i>
+                                <span>Time: @ticket.Booking.Event.EventDate.ToString("hh:mm tt")</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ticket-footer">
+                        <a class="btn-download" href="@Url.Action("DownloadTicket", "Event", new { id = ticket.TicketId })">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    <a href="@Url.Action("Dashboard", "Customer")" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<style>
+    .tickets-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: 40px;
+        font-size: 2.5rem;
+        font-weight: 600;
+    }
+
+    .tickets-grid {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        padding: 20px 0;
+    }
+
+    .ticket-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid #e9ecef;
+    }
+
+        .ticket-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+    .ticket-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: white;
+    }
+
+    .ticket-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+    }
+
+    .ticket-status {
+        font-size: 0.85rem;
+        opacity: 0.9;
+    }
+
+    .ticket-content {
+        padding: 25px;
+    }
+
+    .event-title {
+        color: #2c3e50;
+        margin: 0 0 20px 0;
+        font-size: 1.4rem;
+        line-height: 1.4;
+        font-weight: 600;
+    }
+
+    .qr-section {
+        text-align: center;
+        margin: 25px 0;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 12px;
+    }
+
+    .qr-container {
+        display: inline-block;
+        padding: 10px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .qr-code {
+        width: 180px;
+        height: 180px;
+        object-fit: contain;
+    }
+
+    .qr-note {
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin-top: 10px;
+        margin-bottom: 0;
+    }
+
+    .ticket-info {
+        margin-top: 20px;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        color: #495057;
+    }
+
+        .info-item i {
+            width: 20px;
+            margin-right: 12px;
+            color: #667eea;
+        }
+
+    .ticket-footer {
+        padding: 20px;
+        border-top: 1px solid #e9ecef;
+        text-align: center;
+    }
+
+    .btn-download {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-download i {
+            font-size: 0.9rem;
+        }
+
+    .no-tickets {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+        .no-tickets i {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 20px;
+        }
+
+        .no-tickets p {
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+    @@media (max-width: 768px) {
+        .tickets-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .ticket-content {
+            padding: 20px;
+        }
+
+        .qr-code {
+            width: 150px;
+            height: 150px;
+        }
+    }
+</style>
+
+<script>
+    function downloadTicket(ticketId) {
+        // Implement ticket download functionality
+        console.log('Downloading ticket:', ticketId);
+        // You can implement PDF generation or image download here
+    }
+</script>

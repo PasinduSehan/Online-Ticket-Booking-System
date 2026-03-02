@@ -1,0 +1,957 @@
+﻿@{
+    ViewBag.Title = "Create";
+    Layout = null;
+}
+
+@model StarEvents.Models.Event
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Event - StarEvents</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .create-event-container {
+            width: 100%;
+            max-width: 700px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .form-header:before {
+                content: "";
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+                background-size: 30px 30px;
+                opacity: 0.3;
+            }
+
+            .form-header h2 {
+                font-size: 32px;
+                font-weight: 700;
+                margin-bottom: 10px;
+                position: relative;
+            }
+
+            .form-header p {
+                opacity: 0.9;
+                font-size: 16px;
+                font-weight: 300;
+                position: relative;
+            }
+
+        .event-form {
+            padding: 40px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 10px;
+                font-weight: 600;
+                color: #333;
+                font-size: 15px;
+            }
+
+                .form-group label i {
+                    margin-right: 10px;
+                    color: #6a11cb;
+                }
+
+        .input-container {
+            position: relative;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e1e5eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+            .form-control:focus {
+                outline: none;
+                border-color: #6a11cb;
+                background-color: white;
+                box-shadow: 0 0 0 4px rgba(106, 17, 203, 0.15);
+            }
+
+        select.form-control {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236a11cb' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 12px;
+            padding-right: 40px;
+            appearance: none;
+        }
+
+        .price-container {
+            position: relative;
+        }
+
+            .price-container:before {
+                content: "$";
+                position: absolute;
+                left: 16px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #666;
+                font-weight: 600;
+                z-index: 1;
+            }
+
+            .price-container .form-control {
+                padding-left: 35px;
+            }
+
+        .ticket-container {
+            display: flex;
+            align-items: center;
+            background-color: #f8f9fa;
+            border: 2px solid #e1e5eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+            .ticket-container:focus-within {
+                border-color: #6a11cb;
+                box-shadow: 0 0 0 4px rgba(106, 17, 203, 0.15);
+            }
+
+        .ticket-btn {
+            background: none;
+            border: none;
+            width: 50px;
+            height: 100%;
+            font-size: 20px;
+            color: #6a11cb;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .ticket-btn:hover {
+                background-color: rgba(106, 17, 203, 0.1);
+            }
+
+        .ticket-input {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 14px 10px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+            .ticket-input:focus {
+                outline: none;
+            }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #e1e5eb;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .submit-btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(106, 17, 203, 0.3);
+            }
+
+            .submit-btn:disabled {
+                opacity: 0.7;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+        .cancel-btn {
+            background: white;
+            color: #666;
+            border: 2px solid #e1e5eb;
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+            .cancel-btn:hover {
+                background-color: #f8f9fa;
+                border-color: #6a11cb;
+                color: #6a11cb;
+            }
+
+        /* Success Message Styles */
+        .success-message {
+            background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            animation: slideInSuccess 0.5s ease-out;
+            box-shadow: 0 5px 15px rgba(0, 176, 155, 0.2);
+        }
+
+        @@keyframes slideInSuccess {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-message i {
+            font-size: 24px;
+            margin-right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-content {
+            flex: 1;
+        }
+
+            .success-content h4 {
+                font-size: 18px;
+                margin-bottom: 5px;
+                font-weight: 600;
+            }
+
+            .success-content p {
+                font-size: 14px;
+                opacity: 0.9;
+                margin-bottom: 10px;
+            }
+
+        .success-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .success-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+            .success-btn:hover {
+                background: rgba(255, 255, 255, 0.3);
+                border-color: rgba(255, 255, 255, 0.5);
+            }
+
+        /* Error Message Styles */
+        .error-message-alert {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            animation: slideInError 0.5s ease-out;
+        }
+
+        @@keyframes slideInError {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-message-alert i {
+            font-size: 24px;
+            margin-right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .error-content {
+            flex: 1;
+        }
+
+            .error-content h4 {
+                font-size: 18px;
+                margin-bottom: 5px;
+                font-weight: 600;
+            }
+
+            .error-content p {
+                font-size: 14px;
+                opacity: 0.9;
+            }
+
+        /* Validation error styles */
+        .field-error {
+            color: #ff416c;
+            font-size: 13px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+            .field-error i {
+                margin-right: 8px;
+            }
+
+        .form-control.error {
+            border-color: #ff416c;
+            background-color: rgba(255, 65, 108, 0.05);
+        }
+
+        /* Preview Section */
+        .preview-section {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            border: 2px dashed #e1e5eb;
+            transition: all 0.3s;
+        }
+
+            .preview-section:hover {
+                border-color: #6a11cb;
+                background-color: rgba(106, 17, 203, 0.02);
+            }
+
+            .preview-section h4 {
+                color: #333;
+                margin-bottom: 15px;
+                display: flex;
+                align-items: center;
+            }
+
+                .preview-section h4 i {
+                    margin-right: 10px;
+                    color: #6a11cb;
+                }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .preview-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #6a11cb;
+            transition: all 0.3s;
+        }
+
+            .preview-item:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            }
+
+        .preview-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .preview-value {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* Loading animation */
+        .spinner {
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .create-event-container {
+                max-width: 100%;
+            }
+
+            .form-header {
+                padding: 25px 20px;
+            }
+
+            .event-form {
+                padding: 25px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .submit-btn, .cancel-btn {
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+            }
+
+            .success-message, .error-message-alert {
+                flex-direction: column;
+                text-align: center;
+            }
+
+                .success-message i, .error-message-alert i {
+                    margin-right: 0;
+                    margin-bottom: 15px;
+                }
+
+            .success-actions {
+                justify-content: center;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .event-form {
+                padding: 20px;
+            }
+
+            .preview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="create-event-container">
+        <!-- Header -->
+        <div class="form-header">
+            <h2>Create New Event</h2>
+            <p>Fill in the details below to create an amazing event</p>
+        </div>
+
+        <!-- Form -->
+        <div class="event-form">
+            <!-- Success Message Display -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="success-message" id="successAlert">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="success-content">
+                        <h4>Success!</h4>
+                        <p>@TempData["Success"]</p>
+                        <div class="success-actions">
+                            <a href="@Url.Action("Create", "Organizer")" class="success-btn">
+                                <i class="fas fa-plus-circle"></i> Create Another
+                            </a>
+                            <a href="@Url.Action("Dashboard", "Organizer")" class="success-btn">
+                                <i class="fas fa-list"></i> View Dashboard
+                            </a>
+                        </div>
+                    </div>
+                    <button type="button" class="success-btn" onclick="closeSuccessMessage()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            }
+
+            <!-- Error Message Display -->
+            @if (ViewBag.Error != null)
+            {
+                <div class="error-message-alert" id="errorAlert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <div class="error-content">
+                        <h4>Error</h4>
+                        <p>@ViewBag.Error</p>
+                    </div>
+                    <button type="button" class="success-btn" onclick="closeErrorMessage()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            }
+
+            @using (Html.BeginForm("Create", "Organizer", FormMethod.Post, new { id = "createEventForm" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="form-row">
+                    <!-- Event Title -->
+                    <div class="form-group">
+                        <label><i class="fas fa-heading"></i> Event Title</label>
+                        <div class="input-container">
+                            <input type="text" name="EventTitle" class="form-control"
+                                   placeholder="Enter event title" required />
+                        </div>
+                        <div class="field-error" id="titleError"></div>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="form-group">
+                        <label><i class="fas fa-tags"></i> Category</label>
+                        <div class="input-container">
+                            <input type="text" name="Category" class="form-control"
+                                   placeholder="Enter category" required />
+                        </div>
+                        <div class="field-error" id="categoryError"></div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <!-- Event Date -->
+                    <div class="form-group">
+                        <label><i class="far fa-calendar-alt"></i> Date</label>
+                        <div class="input-container">
+                            <input type="date" name="EventDate" class="form-control" required />
+                        </div>
+                        <div class="field-error" id="dateError"></div>
+                    </div>
+
+                    <!-- Event Time -->
+                    <div class="form-group">
+                        <label><i class="far fa-clock"></i> Time</label>
+                        <div class="input-container">
+                            <input type="time" name="EventTime" class="form-control" required />
+                        </div>
+                        <div class="field-error" id="timeError"></div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <!-- Price -->
+                    <div class="form-group">
+                        <label><i class="fas fa-ticket-alt"></i> Price per Ticket</label>
+                        <div class="input-container price-container">
+                            <input type="number" name="Price" step="0.01" min="0"
+                                   class="form-control" placeholder="0.00" required />
+                        </div>
+                        <div class="field-error" id="priceError"></div>
+                    </div>
+
+                    <!-- Venue Selection -->
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt"></i> Venue</label>
+                        <select name="VenueId" class="form-control" required>
+                            <option value="">-- Select Venue --</option>
+                            @if (ViewBag.Venues != null)
+                            {
+                                foreach (var venue in ViewBag.Venues)
+                                {
+                                    <option value="@venue.VenueId">@venue.VenueName (@venue.Location)</option>
+                                }
+                            }
+                        </select>
+                        <div class="field-error" id="venueError"></div>
+                    </div>
+                </div>
+
+                <!-- Number of Tickets -->
+                <div class="form-group">
+                    <label><i class="fas fa-users"></i> Number of Tickets</label>
+                    <div class="ticket-container">
+                        <button type="button" class="ticket-btn" id="decreaseTickets">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number" name="TotalTickets" value="100" min="1"
+                               class="ticket-input" required />
+                        <button type="button" class="ticket-btn" id="increaseTickets">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="field-error" id="ticketsError"></div>
+                </div>
+
+                <!-- Event Preview -->
+                <div class="preview-section">
+                    <h4><i class="fas fa-eye"></i> Event Preview</h4>
+                    <div class="preview-grid" id="eventPreview">
+                        <div class="preview-item">
+                            <div class="preview-label">Title</div>
+                            <div class="preview-value" id="previewTitle">Not specified</div>
+                        </div>
+                        <div class="preview-item">
+                            <div class="preview-label">Category</div>
+                            <div class="preview-value" id="previewCategory">Not specified</div>
+                        </div>
+                        <div class="preview-item">
+                            <div class="preview-label">Date & Time</div>
+                            <div class="preview-value" id="previewDateTime">Not specified</div>
+                        </div>
+                        <div class="preview-item">
+                            <div class="preview-label">Price</div>
+                            <div class="preview-value" id="previewPrice">$0.00</div>
+                        </div>
+                        <div class="preview-item">
+                            <div class="preview-label">Tickets</div>
+                            <div class="preview-value" id="previewTickets">100 available</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a href="@Url.Action("Dashboard", "Organizer")" class="cancel-btn">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <i class="fas fa-save"></i> Save Event
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Get form elements
+            const form = document.getElementById('createEventForm');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Input elements
+            const titleInput = document.querySelector('input[name="EventTitle"]');
+            const categoryInput = document.querySelector('input[name="Category"]');
+            const dateInput = document.querySelector('input[name="EventDate"]');
+            const timeInput = document.querySelector('input[name="EventTime"]');
+            const priceInput = document.querySelector('input[name="Price"]');
+            const venueSelect = document.querySelector('select[name="VenueId"]');
+            const ticketsInput = document.querySelector('input[name="TotalTickets"]');
+
+            // Ticket counter buttons
+            const decreaseBtn = document.getElementById('decreaseTickets');
+            const increaseBtn = document.getElementById('increaseTickets');
+
+            // Preview elements
+            const previewTitle = document.getElementById('previewTitle');
+            const previewCategory = document.getElementById('previewCategory');
+            const previewDateTime = document.getElementById('previewDateTime');
+            const previewPrice = document.getElementById('previewPrice');
+            const previewTickets = document.getElementById('previewTickets');
+
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            if (dateInput) {
+                dateInput.min = today;
+                if (!dateInput.value) {
+                    dateInput.value = today; // Set default to today only if empty
+                }
+            }
+
+            // Set default time to current hour + 1 (if empty)
+            if (timeInput && !timeInput.value) {
+                const now = new Date();
+                now.setHours(now.getHours() + 1);
+                const hours = now.getHours().toString().padStart(2, '0');
+                const minutes = now.getMinutes().toString().padStart(2, '0');
+                timeInput.value = `${hours}:${minutes}`;
+            }
+
+            // Set default price to 10.00 (if empty)
+            if (priceInput && !priceInput.value) {
+                priceInput.value = '10.00';
+            }
+
+            // Ticket counter functionality
+            if (decreaseBtn && increaseBtn && ticketsInput) {
+                decreaseBtn.addEventListener('click', function () {
+                    let value = parseInt(ticketsInput.value);
+                    if (value > 1) {
+                        ticketsInput.value = value - 1;
+                        updatePreview();
+                    }
+                });
+
+                increaseBtn.addEventListener('click', function () {
+                    let value = parseInt(ticketsInput.value);
+                    ticketsInput.value = value + 1;
+                    updatePreview();
+                });
+            }
+
+            // Update preview function
+            function updatePreview() {
+                // Update title
+                if (titleInput) {
+                    previewTitle.textContent = titleInput.value || 'Not specified';
+                }
+
+                // Update category
+                if (categoryInput) {
+                    previewCategory.textContent = categoryInput.value || 'Not specified';
+                }
+
+                // Update date and time
+                if (dateInput && timeInput) {
+                    if (dateInput.value && timeInput.value) {
+                        try {
+                            const date = new Date(dateInput.value + 'T' + timeInput.value);
+                            if (!isNaN(date.getTime())) {
+                                previewDateTime.textContent = date.toLocaleString('en-US', {
+                                    weekday: 'short',
+                                    year: 'numeric',
+                                    month: 'short',
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                });
+                            } else {
+                                previewDateTime.textContent = 'Invalid date';
+                            }
+                        } catch (e) {
+                            previewDateTime.textContent = 'Invalid date';
+                        }
+                    } else {
+                        previewDateTime.textContent = 'Not specified';
+                    }
+                }
+
+                // Update price
+                if (priceInput) {
+                    if (priceInput.value && !isNaN(parseFloat(priceInput.value))) {
+                        previewPrice.textContent = '$' + parseFloat(priceInput.value).toFixed(2);
+                    } else {
+                        previewPrice.textContent = '$0.00';
+                    }
+                }
+
+                // Update tickets
+                if (ticketsInput) {
+                    previewTickets.textContent = (ticketsInput.value || '100') + ' available';
+                }
+            }
+
+            // Add event listeners for live preview
+            const inputsToWatch = [titleInput, categoryInput, dateInput, timeInput, priceInput, venueSelect, ticketsInput];
+            inputsToWatch.forEach(input => {
+                if (input) {
+                    input.addEventListener('input', updatePreview);
+                    input.addEventListener('change', updatePreview);
+                }
+            });
+
+            // Form validation
+            if (form) {
+                form.addEventListener('submit', function (event) {
+                    let isValid = true;
+
+                    // Clear previous errors
+                    document.querySelectorAll('.field-error').forEach(el => {
+                        el.textContent = '';
+                    });
+
+                    document.querySelectorAll('.form-control, .ticket-container').forEach(el => {
+                        el.classList.remove('error');
+                    });
+
+                    // Validate required fields
+                    const requiredFields = form.querySelectorAll('[required]');
+                    requiredFields.forEach(field => {
+                        if (!field.value || field.value.trim() === '') {
+                            field.classList.add('error');
+                            isValid = false;
+
+                            // Show error message
+                            const fieldName = field.name || field.getAttribute('name');
+                            const errorElement = document.getElementById(fieldName + 'Error');
+                            if (errorElement) {
+                                errorElement.innerHTML = '<i class="fas fa-exclamation-circle"></i> This field is required';
+                            }
+                        }
+                    });
+
+                    // Validate date is not in past
+                    if (dateInput && dateInput.value) {
+                        const selectedDate = new Date(dateInput.value);
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+
+                        if (selectedDate < today) {
+                            dateInput.classList.add('error');
+                            const dateError = document.getElementById('dateError');
+                            if (dateError) {
+                                dateError.innerHTML = '<i class="fas fa-exclamation-circle"></i> Event date cannot be in the past';
+                            }
+                            isValid = false;
+                        }
+                    }
+
+                    // Validate price is positive
+                    if (priceInput && priceInput.value) {
+                        const price = parseFloat(priceInput.value);
+                        if (price < 0 || isNaN(price)) {
+                            priceInput.classList.add('error');
+                            const priceError = document.getElementById('priceError');
+                            if (priceError) {
+                                priceError.innerHTML = '<i class="fas fa-exclamation-circle"></i> Price must be a positive number';
+                            }
+                            isValid = false;
+                        }
+                    }
+
+                    if (!isValid) {
+                        event.preventDefault();
+                        return false;
+                    }
+
+                    // Show loading state
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="fas fa-spinner spinner"></i> Creating Event...';
+
+                        // Re-enable button after 3 seconds in case form submission fails
+                        setTimeout(() => {
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = '<i class="fas fa-save"></i> Save Event';
+                        }, 3000);
+                    }
+
+                    return true;
+                });
+            }
+
+            // Initialize preview
+            updatePreview();
+        });
+
+        // Close success message
+        function closeSuccessMessage() {
+            const successAlert = document.getElementById('successAlert');
+            if (successAlert) {
+                successAlert.style.display = 'none';
+            }
+        }
+
+        // Close error message
+        function closeErrorMessage() {
+            const errorAlert = document.getElementById('errorAlert');
+            if (errorAlert) {
+                errorAlert.style.display = 'none';
+            }
+        }
+
+        // Auto-hide messages after 5 seconds
+        setTimeout(function () {
+            closeSuccessMessage();
+            closeErrorMessage();
+        }, 5000);
+    </script>
+</body>
+</html>
